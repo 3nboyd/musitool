@@ -102,8 +102,19 @@ export function StudioApp() {
   }, []);
 
   useEffect(() => {
-    void refreshSessions();
-  }, [refreshSessions]);
+    let active = true;
+    void listSessions().then(
+      (stored) => {
+        if (active) setSessions(stored);
+      },
+      () => {
+        if (active) setNotice("Could not load local sessions.");
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (source === "midi" && noteHistory.length > 0) {
